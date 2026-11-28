@@ -2,10 +2,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// One connection string (Neon's pooled one). Table changes go through scripts/db-push.mjs,
+// which switches to Neon's direct host by itself.
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 // A class list, e.g. "P25 Batch". Created once; draws reuse it.

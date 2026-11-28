@@ -9,8 +9,7 @@
     "lint": "eslint",
     "postinstall": "prisma generate",
     "test": "vitest run",
-    "db:push": "prisma db push",
-    "db:migrate": "prisma migrate deploy",
+    "db:push": "node scripts/db-push.mjs",
     "import": "tsx scripts/import-batches.ts"
   },
   "dependencies": {
