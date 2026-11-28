@@ -6,7 +6,7 @@ const Body = z.object({
   name: z.string().trim().min(1).max(80),
   batchId: z.number().int(),
   teamCount: z.number().int().min(2).max(40),
-  absentIds: z.array(z.number().int()),
+  absentIds: z.array(z.number().int()).max(500),
 });
 
 export async function POST(req: NextRequest) {
