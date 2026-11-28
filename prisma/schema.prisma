@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// A class list, e.g. "P25 Batch". Created once; draws reuse it.
+model Batch {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  createdAt DateTime  @default(now())
+  students  Student[]
+  draws     Draw[]
+}
+
+model Student {
+  id      Int     @id @default(autoincrement())
+  batchId Int
+  batch   Batch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  name    String
+  // used only by the server-side balancing; never sent to the browser
+  isGirl  Boolean @default(false)
+  active  Boolean @default(true)
+
+  @@unique([batchId, name])
+}
+
+// One draw event inside a batch, e.g. "EDA Assignment Teams".
+model Draw {
+  id         Int      @id @default(autoincrement())
+  slug       String   @unique
+  name       String
+  batchId    Int
+  batch      Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  teamCount  Int
+  // student ids taking part (present today)
+  presentIds Int[]
+  // draw order: [{ s: studentId, t: teamIndex }]
+  plan       Json     @default("[]")
+  // how many entries of plan have been revealed on screen
+  idx        Int      @default(0)
+  // leader chosen per team (student id or null), decided by the server when leader picking starts
+  leaderPlan Json?
+  // how many teams' leaders have been revealed on screen
+  leadersShown Int    @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([batchId])
+}
+
+// Wrong-password counter per IP, for the login lockout
+model LoginAttempt {
+  ip      String   @id
+  count   Int      @default(0)
+  firstAt DateTime @default(now())
+}
